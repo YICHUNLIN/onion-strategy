@@ -15,8 +15,11 @@
 
 ## 安裝
 
+本套件目前透過 GitHub 安裝(尚未發佈到 npm registry):
+
 ```bash
-npm install onion-strategy
+# 鎖定特定版本(推薦,避免上游更新影響)
+npm install YICHUNLIN/onion-strategy#v1.0.0
 ```
 
 需要 Node.js 14 以上。
@@ -524,6 +527,30 @@ const bot = onion.createController();
 **為什麼 matcher 跟 handler 分開?** 因為「怎麼判斷要不要處理」跟「處理什麼」是兩件事。把判斷邏輯抽出來變成 matcher,就能用 `all` / `any` / `not` 組合條件,也能寫單元測試。
 
 **為什麼 ctx 是普通物件不是 class?** 為了讓你自由塞欄位。LINE 場景塞 `replyToken`,WebSocket 場景塞 `ws`,CLI 場景就只塞 `text`。Controller 完全不管你 ctx 裡有什麼。
+
+
+## ctx 約定
+
+`ctx` 是普通物件,你可以放任何欄位。但建議遵守以下慣例:
+
+| 欄位 | 必填 | 說明 |
+|------|------|------|
+| `ctx.text` | 是 | 訊息內容(matcher 預設讀這個) |
+| `ctx.reply` | 否 | 要回覆的內容,由 strategy 寫入 |
+| `ctx.matched` | 自動 | controller 自動管理,有 strategy 匹配時為 true |
+| `ctx.match` | 自動 | matcher 匹配結果 |
+
+其他欄位(`userId`、`event`、`ws`...)依平台需求自行定義。
+
+## 設計範圍
+
+這個模組**不做**以下事情,即使乍看相關:
+
+- **流程分支(if/else、switch)**:可用多個 `when` 或自寫 middleware 組合,模組不額外提供 API
+- **對話狀態機**:跨訊息的狀態管理跟無狀態路由是不同領域,建議搭配獨立的 state 管理工具
+- **訊息傳送**:模組只決定「要回什麼」,實際發送由 adapter 處理(讓平台無關性成立)
+
+這些限制是刻意的,讓核心保持小、好懂、好測試。
 
 ## 授權
 
